@@ -1,34 +1,28 @@
 import os
-from typing import Any
-
 import requests
 from dotenv import load_dotenv
 
 load_dotenv()
+API_KEY = os.getenv("API_KEY")
 
 
-def convert_to_rub(transaction: dict[str, Any]) -> float:
-    """Принимает транзакцию и возвращает сумму в рублях (float)."""
+def convert_to_rub(transaction: dict) -> float:
+    """Конвертирует сумму транзакции в рубли через внешний API."""
     operation_amount = transaction.get("operationAmount", {})
     amount = float(operation_amount.get("amount", 0.0))
-    currency_code = operation_amount.get("currency", {}).get("code")
+    currency_code = operation_amount.get("currency", {}).get("code", "RUB")
 
     if currency_code == "RUB":
-        return amount
+        return float(amount)
 
-    if currency_code in ("USD", "EUR"):
-        api_key = os.getenv("API_KEY")
-        url = "https://apilayer.com"
-        params = {
-            "to": "RUB",
-            "from": currency_code,
-            "amount": amount,
-        }
-        headers = {"apikey": api_key}
+    url = "https://api.apilayer.com/exchangerates_data/convert"
+    headers = {"apikey": API_KEY}
+    params = {
+        "to": "RUB",
+        "from": currency_code,
+        "amount": amount,
+    }
 
-        response = requests.get(url, headers=headers, params=params, timeout=10)
-        response.raise_for_status()
-        result = response.json().get("result", 0.0)
-        return float(result)
-
-    return amount
+    response = requests.get(url, headers=headers, params=params)
+    data = response.json()
+    return float(data["result"])

@@ -47,13 +47,3 @@ def test_convert_to_rub_eur(mock_get: Mock) -> None:
     assert convert_to_rub(transaction) == 10000.0
     mock_get.assert_called_once()
 
-
-def test_convert_to_rub_unknown_currency() -> None:
-    """Тест поведения при неизвестной валюте."""
-    transaction = {
-        "operationAmount": {
-            "amount": "50.0",
-            "currency": {"code": "GBP"},
-        }
-    }
-    assert convert_to_rub(transaction) == 50.0
